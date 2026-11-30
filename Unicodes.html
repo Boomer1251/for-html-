@@ -1,372 +1,181 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Aero Glyph Explorer</title>
-    <style>
-        :root {
-            --aero-bg-top: #0a3d62;
-            --aero-bg-bottom: #00bcd4;
-            --glass-bg: rgba(255, 255, 255, 0.25);
-            --glass-border: rgba(255, 255, 255, 0.6);
-            --glass-shadow: 0 8px 32px 0 rgba(0, 31, 63, 0.37);
-            --text-color: #042035;
-        }
-
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Segoe UI', Tahoma, Geneva, Arial, sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #021B29 0%, #085078 40%, #85D8CE 80%, #E0F7FA 100%);
-            background-attachment: fixed;
-            color: var(--text-color);
-            padding: 2rem;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            overflow-x: hidden;
-            position: relative;
-        }
-
-        /* Aero floating orb decorations */
-        body::before, body::after {
-            content: '';
-            position: fixed;
-            border-radius: 50%;
-            z-index: 0;
-            pointer-events: none;
-            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.8), rgba(0, 188, 212, 0.4) 60%, rgba(0, 150, 136, 0.8));
-            box-shadow: inset -10px -10px 20px rgba(0,0,0,0.2), 0 0 30px rgba(255,255,255,0.5);
-        }
-        body::before { width: 300px; height: 300px; top: -50px; left: -50px; }
-        body::after { width: 400px; height: 400px; bottom: -100px; right: -100px; }
-
-        .container {
-            width: 100%;
-            max-width: 1100px;
-            z-index: 1;
-        }
-
-        header {
-            background: rgba(255, 255, 255, 0.3);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid var(--glass-border);
-            border-radius: 20px;
-            padding: 2rem;
-            box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.9);
-            text-align: center;
-            margin-bottom: 2rem;
-            position: relative;
-            overflow: hidden;
-        }
-
-        /* Glossy shine overlay */
-        header::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 50%;
-            background: linear-gradient(180deg, rgba(255,255,255,0.5) 0%, rgba(255,255,255,0.05) 100%);
-            border-radius: 20px 20px 0 0;
-            pointer-events: none;
-        }
-
-        h1 {
-            font-size: 2.5rem;
-            color: #022c43;
-            text-shadow: 0 1px 2px rgba(255,255,255,0.8);
-            margin-bottom: 0.5rem;
-        }
-
-        p.subtitle {
-            color: #085078;
-            font-weight: 600;
-            margin-bottom: 1.5rem;
-        }
-
-        .search-bar, textarea {
-            width: 100%;
-            max-width: 500px;
-            padding: 0.8rem 1.5rem;
-            border-radius: 30px;
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            background: rgba(255, 255, 255, 0.6);
-            backdrop-filter: blur(8px);
-            font-size: 1rem;
-            font-family: 'Segoe UI', Tahoma, Geneva, Arial, sans-serif;
-            outline: none;
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 4px 10px rgba(0,0,0,0.05);
-            transition: all 0.3s ease;
-        }
-
-        .search-bar:focus, textarea:focus {
-            background: rgba(255, 255, 255, 0.85);
-            box-shadow: inset 0 2px 4px rgba(0,0,0,0.1), 0 0 15px rgba(0, 188, 212, 0.6);
-        }
-
-        .grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 1.5rem;
-        }
-
-        .card {
-            background: rgba(255, 255, 255, 0.35);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid var(--glass-border);
-            border-radius: 16px;
-            padding: 1.2rem;
-            box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255,255,255,0.8);
-            position: relative;
-            overflow: hidden;
-            transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .card:hover {
-            transform: translateY(-4px);
-            box-shadow: 0 12px 40px 0 rgba(0, 31, 63, 0.45), inset 0 1px 0 rgba(255,255,255,0.9);
-        }
-
-        .card::before {
-            content: '';
-            position: absolute;
-            top: 0; left: 0; right: 0;
-            height: 40%;
-            background: linear-gradient(180deg, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%);
-            pointer-events: none;
-        }
-
-        .card-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.4);
-            padding-bottom: 0.5rem;
-            margin-bottom: 1rem;
-        }
-
-        .target-letter {
-            font-size: 1.8rem;
-            font-weight: bold;
-            color: #013a63;
-            background: rgba(255, 255, 255, 0.5);
-            width: 45px;
-            height: 45px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 10px;
-            box-shadow: inset 0 1px 2px rgba(0,0,0,0.1);
-        }
-
-        .glyphs-container {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 0.5rem;
-        }
-
-        .glyph-btn {
-            background: linear-gradient(180deg, #ffffff 0%, #e0f2fe 100%);
-            border: 1px solid rgba(0, 150, 255, 0.3);
-            border-radius: 8px;
-            padding: 0.4rem 0.6rem;
-            cursor: pointer;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.08), inset 0 1px 0 #ffffff;
-            transition: all 0.15s ease;
-            min-width: 45px;
-        }
-
-        .glyph-btn:hover {
-            background: linear-gradient(180deg, #ffffff 0%, #bae6fd 100%);
-            transform: scale(1.05);
-            border-color: #0284c7;
-        }
-
-        .glyph-btn:active {
-            transform: scale(0.95);
-        }
-
-        .char {
-            font-size: 1.2rem;
-            font-weight: bold;
-            color: #0369a1;
-            font-family: 'Segoe UI', Tahoma, Geneva, Arial, sans-serif;
-        }
-
-        .code {
-            font-size: 0.65rem;
-            color: #64748b;
-            font-family: monospace;
-        }
-
-        .toast {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            background: rgba(2, 132, 199, 0.9);
-            color: white;
-            padding: 0.8rem 1.5rem;
-            border-radius: 30px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.2);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255,255,255,0.4);
-            opacity: 0;
-            transform: translateY(20px);
-            transition: all 0.3s ease;
-            pointer-events: none;
-            z-index: 100;
-        }
-
-        .toast.show {
-            opacity: 1;
-            transform: translateY(0);
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lookalike Text Tool</title>
+<style>
+:root {
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  --bg: #f4f7fa; --panel: #ffffff; --text: #111827; --muted: #4b5563;
+  --line: #9ca3af; --accent: #0b5cad; --accent-text: #ffffff;
+  --mark: #fde047; --mark-text: #111827;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f172a; --panel: #1e293b; --text: #f1f5f9; --muted: #cbd5e1;
+    --line: #64748b; --accent: #60a5fa; --accent-text: #0b1220;
+    --mark: #a16207; --mark-text: #ffffff;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f172a; --panel: #1e293b; --text: #f1f5f9; --muted: #cbd5e1;
+  --line: #64748b; --accent: #60a5fa; --accent-text: #0b1220;
+  --mark: #a16207; --mark-text: #ffffff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 18px/1.5 system-ui, -apple-system, "Segoe UI", Arial, sans-serif; }
+main { max-width: 760px; margin: 0 auto; padding: 16px; }
+h1 { font-size: 1.5rem; margin: 8px 0 4px; }
+h2 { font-size: 1.15rem; margin: 0 0 8px; }
+p { margin: 0 0 12px; color: var(--muted); }
+section { background: var(--panel); border: 2px solid var(--line); border-radius: 8px; padding: 14px; margin: 14px 0; }
+label { display: block; font-weight: 700; margin-bottom: 6px; }
+textarea, .out {
+  display: block; width: 100%; min-height: 120px; padding: 10px;
+  font: inherit; color: var(--text); background: var(--bg);
+  border: 2px solid var(--line); border-radius: 6px;
+  white-space: pre-wrap; word-break: break-word; overflow: auto;
+}
+textarea { resize: vertical; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 0; }
+button {
+  font: inherit; font-weight: 700; color: var(--text); background: var(--panel);
+  border: 2px solid var(--line); border-radius: 6px; padding: 10px 16px; min-height: 48px; cursor: pointer;
+}
+button.primary, button[aria-pressed="true"] { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+button:focus-visible, textarea:focus-visible, .out:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.modes { display: flex; gap: 8px; margin-bottom: 12px; }
+.modes button { flex: 1; }
+#status { margin: 10px 0 0; color: var(--muted); min-height: 1.5em; }
+mark { background: var(--mark); color: var(--mark-text); padding: 0 2px; }
+.map { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.map button { display: flex; flex-direction: column; align-items: center; padding: 6px; line-height: 1.2; }
+.map .pair { font-size: 1.3rem; }
+.map .cp { font: 0.7rem ui-monospace, Consolas, monospace; color: var(--muted); font-weight: 400; }
+</style>
 </head>
 <body>
+<main>
+  <h1>Lookalike Text Tool</h1>
+  <p>Type or paste text. The result updates as you type.</p>
 
-<div class="container">
-    <header>
-        <h1>Unicode Lookalike Engine</h1>
-        <p class="subtitle">Click any glyph to copy it directly to your clipboard</p>
-        <input type="text" id="searchInput" class="search-bar" placeholder="Filter by letter (e.g. A, b, C)...">
-    </header>
-
-    <!-- Translator Card -->
-    <div class="card" style="margin-bottom: 2rem;">
-        <div class="card-header">
-            <div class="target-letter" style="font-size: 1.2rem; width: auto; padding: 0 1rem;">🔀 Bypass Translator</div>
-            <span style="font-size: 0.85rem; opacity: 0.8;">Case-sensitive clean homoglyph substitution</span>
-        </div>
-        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem;">
-            <div>
-                <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: #085078;">Input Text</label>
-                <textarea id="translateInput" style="width: 100%; height: 100px; border-radius: 12px; resize: vertical;" placeholder="Type text here..."></textarea>
-            </div>
-            <div>
-                <label style="display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: #085078;">Bypassed Output</label>
-                <textarea id="translateOutput" style="width: 100%; height: 100px; border-radius: 12px; resize: vertical; background: rgba(255,255,255,0.7);" readonly placeholder="Converted text appears here..."></textarea>
-            </div>
-        </div>
-        <div style="margin-top: 1rem; display: flex; gap: 1rem; align-items: center;">
-            <button id="copyOutputBtn" class="glyph-btn" style="padding: 0.6rem 1.2rem; width: auto; font-weight: 600;">Copy Output</button>
-            <span style="font-size: 0.8rem; opacity: 0.7;">Preserves exact case and font rendering.</span>
-        </div>
+  <section aria-label="Text tool">
+    <div class="modes" role="group" aria-label="Mode">
+      <button id="mConvert" aria-pressed="true">Convert</button>
+      <button id="mDetect" aria-pressed="false">Detect</button>
     </div>
 
-    <div class="grid" id="glyphGrid"></div>
-</div>
+    <label for="inp">Your text</label>
+    <textarea id="inp" placeholder="Type or paste here"></textarea>
+    <div class="row">
+      <button id="paste">Paste</button>
+      <button id="clear">Clear</button>
+    </div>
 
-<div class="toast" id="toast">Copied to clipboard!</div>
+    <h2 id="outLabel" style="margin-top:16px">Result</h2>
+    <div class="out" id="out" tabindex="0" aria-labelledby="outLabel"></div>
+    <div class="row">
+      <button class="primary" id="copy">Copy result</button>
+      <button id="selectAll">Select result</button>
+    </div>
+    <div id="status" role="status" aria-live="polite"></div>
+  </section>
+
+  <section aria-label="Single letters">
+    <h2>Single letters</h2>
+    <p>Tap a pair to copy the lookalike.</p>
+    <div class="map" id="map"></div>
+  </section>
+
+  <div class="row"><button id="theme">Switch light/dark</button></div>
+</main>
 
 <script>
-    // Clean, 1:1 font-safe homoglyphs mapping (Cyrillic equivalents that match Segoe UI perfectly)
-    const homoglyphs = {
-        'A': ['А'],
-        'a': ['а'],
-        'B': ['В'],
-        'C': ['С'],
-        'c': ['с'],
-        'E': ['Е'],
-        'e': ['е'],
-        'H': ['Н'],
-        'I': ['І'],
-        'i': ['і'],
-        'K': ['К'],
-        'M': ['М'],
-        'O': ['О'],
-        'o': ['о'],
-        'P': ['Р'],
-        'p': ['р'],
-        'T': ['Т'],
-        'X': ['Х'],
-        'x': ['х']
-    };
+var H = {A:'А',a:'а',B:'В',C:'С',c:'с',E:'Е',e:'е',H:'Н',I:'І',i:'і',K:'К',M:'М',O:'О',o:'о',P:'Р',p:'р',T:'Т',X:'Х',x:'х'};
+var R = {};
+Object.keys(H).forEach(function (k) { R[H[k]] = k; });
 
-    const grid = document.getElementById('glyphGrid');
-    const toast = document.getElementById('toast');
-    const searchInput = document.getElementById('searchInput');
-    const translateInput = document.getElementById('translateInput');
-    const translateOutput = document.getElementById('translateOutput');
-    const copyOutputBtn = document.getElementById('copyOutputBtn');
+var inp = document.getElementById('inp'), out = document.getElementById('out'),
+    status = document.getElementById('status'), mode = 'convert';
 
-    function renderGrid(filter = '') {
-        grid.innerHTML = '';
-        Object.keys(homoglyphs).forEach(letter => {
-            if (filter && letter.toLowerCase() !== filter.toLowerCase()) return;
+function hex(ch) { var h = ch.codePointAt(0).toString(16).toUpperCase(); while (h.length < 4) h = '0' + h; return 'U+' + h; }
+function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function say(msg) { status.textContent = msg; }
 
-            const card = document.createElement('div');
-            card.className = 'card';
+function copyText(text, okMsg) {
+  if (!text) { say('Nothing to copy yet.'); return; }
+  function fallback() {
+    var t = document.createElement('textarea');
+    t.value = text; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+    document.body.appendChild(t); t.select();
+    var ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    document.body.removeChild(t);
+    say(ok ? okMsg : 'Copy blocked. Use "Select result", then copy with your device.');
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { say(okMsg); }, fallback);
+  } else { fallback(); }
+}
 
-            const header = document.createElement('div');
-            header.className = 'card-header';
-            header.innerHTML = `<div class="target-letter">${letter}</div><span style="font-size: 0.85rem; opacity: 0.8;">${letter === letter.toUpperCase() ? 'Uppercase' : 'Lowercase'}</span>`;
+function update() {
+  var chars = Array.from(inp.value), n = 0, html = '';
+  if (mode === 'convert') {
+    chars.forEach(function (c) { if (H[c]) { n++; html += esc(H[c]); } else html += esc(c); });
+    say(chars.length ? n + ' of ' + chars.length + ' characters replaced.' : '');
+  } else {
+    chars.forEach(function (c) { if (R[c]) { n++; html += '<mark>' + esc(c) + '</mark>'; } else html += esc(c); });
+    say(chars.length ? (n ? 'Found ' + n + ' lookalike character' + (n === 1 ? '' : 's') + ' (highlighted).' : 'No known lookalikes found.') : '');
+  }
+  out.innerHTML = html;
+}
 
-            const container = document.createElement('div');
-            container.className = 'glyphs-container';
+function setMode(m) {
+  mode = m;
+  document.getElementById('mConvert').setAttribute('aria-pressed', m === 'convert');
+  document.getElementById('mDetect').setAttribute('aria-pressed', m === 'detect');
+  document.getElementById('outLabel').textContent = m === 'convert' ? 'Result' : 'Result (lookalikes highlighted)';
+  document.getElementById('copy').textContent = m === 'convert' ? 'Copy result' : 'Copy original text';
+  update();
+}
 
-            homoglyphs[letter].forEach(char => {
-                const codePoint = 'U+' + char.codePointAt(0).toString(16).toUpperCase().padStart(4, '0');
-                const btn = document.createElement('button');
-                btn.className = 'glyph-btn';
-                btn.innerHTML = `<span class="char">${char}</span><span class="code">${codePoint}</span>`;
-                
-                btn.onclick = () => {
-                    navigator.clipboard.writeText(char);
-                    showToast(`Copied '${char}' (${codePoint})`);
-                };
-
-                container.appendChild(btn);
-            });
-
-            card.appendChild(header);
-            card.appendChild(container);
-            grid.appendChild(card);
-        });
-    }
-
-    function translateText(text) {
-        return text.split('').map(char => {
-            if (homoglyphs[char] && homoglyphs[char].length > 0) {
-                return homoglyphs[char][0];
-            }
-            return char;
-        }).join('');
-    }
-
-    translateInput.addEventListener('input', () => {
-        translateOutput.value = translateText(translateInput.value);
+document.getElementById('mConvert').onclick = function () { setMode('convert'); };
+document.getElementById('mDetect').onclick = function () { setMode('detect'); };
+inp.addEventListener('input', update);
+document.getElementById('clear').onclick = function () { inp.value = ''; update(); inp.focus(); };
+document.getElementById('copy').onclick = function () {
+  copyText(mode === 'convert' ? out.textContent : inp.value, 'Copied.');
+};
+document.getElementById('selectAll').onclick = function () {
+  var r = document.createRange(); r.selectNodeContents(out);
+  var s = window.getSelection(); s.removeAllRanges(); s.addRange(r);
+  say('Selected. Copy it with your device.');
+};
+document.getElementById('paste').onclick = function () {
+  if (navigator.clipboard && navigator.clipboard.readText) {
+    navigator.clipboard.readText().then(function (t) { inp.value = t; update(); }, function () {
+      say('Paste blocked. Tap the text box and paste manually.'); inp.focus();
     });
+  } else { say('Tap the text box and paste manually.'); inp.focus(); }
+};
+document.getElementById('theme').onclick = function () {
+  var root = document.documentElement;
+  var dark = root.getAttribute('data-theme') ? root.getAttribute('data-theme') === 'dark' : window.matchMedia('(prefers-color-scheme: dark)').matches;
+  root.setAttribute('data-theme', dark ? 'light' : 'dark');
+};
 
-    copyOutputBtn.onclick = () => {
-        if (!translateOutput.value) return;
-        navigator.clipboard.writeText(translateOutput.value);
-        showToast('Copied translated text!');
-    };
-
-    function showToast(msg) {
-        toast.textContent = msg;
-        toast.classList.add('show');
-        setTimeout(() => toast.classList.remove('show'), 2000);
-    }
-
-    searchInput.addEventListener('input', (e) => {
-        renderGrid(e.target.value.trim());
-    });
-
-    renderGrid();
+var map = document.getElementById('map');
+Object.keys(H).forEach(function (k) {
+  var b = document.createElement('button');
+  b.setAttribute('aria-label', 'Copy lookalike for ' + k + ', ' + hex(H[k]));
+  b.innerHTML = '<span class="pair">' + k + ' → ' + H[k] + '</span><span class="cp">' + hex(H[k]) + '</span>';
+  b.onclick = function () { copyText(H[k], 'Copied ' + H[k] + ' (' + hex(H[k]) + ').'); };
+  map.appendChild(b);
+});
+update();
 </script>
-
 </body>
 </html>
